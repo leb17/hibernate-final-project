@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.example.dao.CountryDAO;
 import org.example.dao.CityDAO;
 import org.example.domain.City;
@@ -25,6 +26,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 import org.hibernate.cfg.Environment;
 
+@Slf4j
 public class Main {
 	private final SessionFactory sessionFactory;
 	private final RedisClient redisClient;
@@ -170,6 +172,7 @@ public class Main {
 	public static void main(String[] args) {
 		Main main = new Main();
 		List<City> allCities = main.fetchData(main);
+		log.info("Загружено городов: {}", allCities.size());
 		List<CityCountry> preparedData = main.transformData(allCities);
 		main.pushToRedis(preparedData);
 
