@@ -2,7 +2,6 @@ package org.example;
 
 import static java.util.Objects.nonNull;
 
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.lettuce.core.RedisClient;
