@@ -8,6 +8,9 @@ import io.lettuce.core.RedisClient;
 import io.lettuce.core.RedisURI;
 import io.lettuce.core.api.StatefulRedisConnection;
 import io.lettuce.core.api.sync.RedisStringCommands;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -63,8 +66,22 @@ public class Main {
 		properties.put(Environment.DIALECT, "org.hibernate.dialect.MySQL8Dialect");
 		properties.put(Environment.DRIVER, "com.p6spy.engine.spy.P6SpyDriver");
 		properties.put(Environment.URL, "jdbc:p6spy:mysql://localhost:3306/world");
-		properties.put(Environment.USER, "root");
-		properties.put(Environment.PASS, "sakila");
+
+		Properties secretProperties = new Properties();
+		try (InputStream inputStream = new FileInputStream("application.properties")) {
+			secretProperties.load(inputStream);
+		} catch (IOException e) {
+			throw new RuntimeException("Не удалось загрузить application.properties" + e);
+		}
+
+		String dbUser = secretProperties.getProperty("db.user");
+		String dbPass = secretProperties.getProperty("db.password");
+
+		if (dbUser == null || dbPass == null) {
+			throw new RuntimeException("В application.properties не найден user или password");
+		}
+		properties.put(Environment.USER, dbUser);
+		properties.put(Environment.PASS, dbPass);
 		properties.put(Environment.CURRENT_SESSION_CONTEXT_CLASS, "thread");
 		properties.put(Environment.HBM2DDL_AUTO, "validate");
 		properties.put(Environment.STATEMENT_BATCH_SIZE, "100");

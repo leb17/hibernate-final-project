@@ -16,6 +16,9 @@
 DAO – methods for retrieving data from MySQL.
 Redis DTO – CityCountry class.
 
+5. Setup – Before running the application, restore the database from the attached dump file `dump-hibernate-final.sql`.
+Create an `application.properties` file in the project root directory and specify the database username and password using the `db.user` and `db.password` fields.
+
 --------------
 
 1. Задача - проект по теме: SQL, JDBC и Hibernate. Есть реляционная БД MySQL со схемой (страна-город, язык по стране). Есть частый запрос города, который тормозит. 
@@ -35,3 +38,6 @@ Redis DTO – CityCountry class.
    
 DAO - методы получения данных из MySQL.
 Redis DTO - класс CityCountry.
+
+5. Запуск - перед запуском приложения развернуть БД из приложенного дампа dump-hibernate-final.sql. 
+Создать файл application.properties в корне проекта и указать логин и пароль к БД, используя поля db.user и db.password.
