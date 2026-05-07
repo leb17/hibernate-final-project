@@ -45,10 +45,14 @@ public class Main {
 		mapper = new ObjectMapper();
 	}
 
+	/**
+	 * docker run -d --name redis-stack -p 6379:6379 -p 8001:8001 redis/redis-stack:latest
+	 * @return RedisClient
+	 */
 	private RedisClient prepareRedisClient() {
 		RedisClient redisClient = RedisClient.create(RedisURI.create("localhost", 6379));
 		try (StatefulRedisConnection<String, String> connection = redisClient.connect()) {
-			System.out.println("\nConnected to Redis\n");
+			log.info("Connected to Redis");
 		}
 		return redisClient;
 	}
@@ -137,10 +141,9 @@ public class Main {
 				try {
 					sync.set(String.valueOf(cityCountry.getId()), mapper.writeValueAsString(cityCountry));
 				} catch (JsonProcessingException e) {
-					e.printStackTrace();
+					log.error("Ошибка записи в redis {}", String.valueOf(e));
 				}
 			}
-
 		}
 	}
 
@@ -163,6 +166,7 @@ public class Main {
 			session.beginTransaction();
 			for (Integer id : ids) {
 				City city = cityDAO.getById(id);
+				//чтоб наверняка получить полный объект (без прокси-заглушек), явно запросим у страны список языков
 				Set<CountryLanguage> languages = city.getCountry().getLanguages();
 			}
 			session.getTransaction().commit();
