@@ -24,6 +24,7 @@ import org.example.domain.Country;
 import org.example.domain.CountryLanguage;
 import org.example.redis.CityCountry;
 import org.example.redis.Language;
+import org.flywaydb.core.Flyway;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
@@ -191,7 +192,27 @@ public class Main {
 		}
 	}
 
+	private static void runMigrations() {
+		Properties secretProperties = new Properties();
+		try (InputStream inputStream = new FileInputStream("application.properties")) {
+			secretProperties.load(inputStream);
+		} catch (IOException e) {
+			throw new RuntimeException("Не удалось загрузить application.properties" + e);
+		}
+		String dbUser = secretProperties.getProperty("db.user");
+		String dbPass = secretProperties.getProperty("db.password");
+
+		Flyway flyway = Flyway.configure()
+				.dataSource("jdbc:mysql://localhost:3306/world", dbUser, dbPass)
+				.baselineOnMigrate(true)
+				.baselineVersion("0")
+				.load();
+		flyway.migrate();
+	}
+
 	public static void main(String[] args) {
+		runMigrations();
+
 		Main main = new Main();
 		List<City> allCities = main.fetchData(main);
 		log.info("Загружено городов: {}", allCities.size());
